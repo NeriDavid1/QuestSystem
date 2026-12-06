@@ -22,7 +22,7 @@ export async function checkWithPersonalKey(key: string, url: string, subtitle: s
       body: JSON.stringify({ model, modalities: ['text'], messages: [{ role: 'user', content }] }),
     })
     if (!response.ok) {
-      const hint = response.status === 401 ? 'Check the saved OpenAI key.' :
+      const hint = response.status === 401 ? 'OpenAI rejected this key. Replace it under API keys → OpenAI.' :
         [403, 404].includes(response.status) ? 'Check access to GPT-Audio and Chat Completions.' :
         response.status === 429 ? 'Check OpenAI quota and rate limits.' : 'Try again.'
       throw Error('OpenAI HTTP ' + response.status + ' · ' + hint)

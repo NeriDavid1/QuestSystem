@@ -78,8 +78,8 @@ only to the scripted pass. Its delivery advice is separate from the spoken Eleve
 Switch between Hebrew and English in the card. Applying a suggestion fills the editable recording field.
 Only the existing generation button creates audio. A reviewer can accept the original recording.
 
-Open **API keys → OpenAI** and enter your personal key. By default it stays in memory;
-**Remember on this browser** stores it in this browser profile for the current guide. **Remove** clears it.
+Open **API keys → OpenAI** and enter your personal key. Choose **Save on this browser** to keep it after reopening the site.
+**Use for this tab** keeps it in memory only. The status shows the storage mode and the last four characters. **Remove** clears it.
 Audio and the two requests go directly to OpenAI. ElevenLabs retains its existing shared Vault setup.
 The check follows the recording selected in the player, including the saved final.
 Results are held for the page session, per take and script. A fresh check makes two text-output audio requests.
