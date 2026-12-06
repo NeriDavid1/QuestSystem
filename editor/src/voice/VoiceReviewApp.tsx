@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
+import { sampleMode } from './sampleMode'
+import { WordSpliceEditor, useBlobUrl } from './WordSpliceEditor'
+import { PersonalKeyProvider, PersonalKeyForm } from './PersonalKey'
+import { readFinal } from './finalRecording'
+import { PronunciationCheck } from './PronunciationCheck'
 import { supabase } from '../lib/supabase'
 import { signIn, signOut, signUp } from '../lib/persistence'
 import {
@@ -97,7 +102,7 @@ export function VoiceReviewApp() {
 
   if (!authReady) return <main className="vr-center"><span className="vr-spinner" />טוען…</main>
   if (!demoMode && !user) return <SignIn />
-  return <Reviewer reviewerName={user?.email ?? 'Demo'} />
+  return <PersonalKeyProvider key={user?.id ?? 'local'} account={user?.id ?? 'local'}><Reviewer reviewerName={user?.email ?? 'Demo'} /></PersonalKeyProvider>
 }
 
 function SignIn() {
@@ -278,11 +283,9 @@ function Reviewer({ reviewerName }: { reviewerName: string }) {
           <small>{totals.done} מתוך {totals.total} נבדקו</small></div></div>
         <span className="vr-save-state" aria-live="polite">{saveError ? <span className="vr-error">{saveError}</span> : saving ? 'שומר…' : 'הכל נשמר ✓'}</span>
         <div className="vr-top-actions">
-          {demoMode && <span className="vr-chip">מצב הדגמה</span>}
+          {demoMode && <span className="vr-chip">{sampleMode ? 'בדיקה מקומית · Unity Cloud' : 'מצב הדגמה'}</span>}
           {waiting > 0 && <span className="vr-chip mint" title="ייכנסו למשחק בסנכרון הבא מ-Unity">{waiting} הקלטות חדשות מחכות ל-Unity</span>}
-          <button className={`vr-link vr-key-button${keyInfo && !keyInfo.saved ? ' missing' : ''}`} onClick={() => setShowKey(true)}>
-            🔑 מפתח ElevenLabs
-          </button>
+          <button className="vr-link vr-key-button" onClick={() => setShowKey(true)}>🔑 OpenAI{!sampleMode && ' / ElevenLabs'}</button>
           <a className="vr-link" href="./">לעורך המשימות</a>
           {!demoMode && <button className="vr-link" onClick={() => void signOut()}>יציאה</button>}
         </div>
@@ -352,7 +355,7 @@ function Reviewer({ reviewerName }: { reviewerName: string }) {
         </section>
 
         {current
-          ? <LineCard key={current.clip_path} item={current} decision={decisions.get(current.clip_path)} onDecide={decide} onNext={goNext}
+          ? <LineCard key={JSON.stringify([current.clip_path, current.take_hash, current.tts_text])} item={current} decision={decisions.get(current.clip_path)} onDecide={decide} onNext={goNext}
               people={people} faceUrl={faceUrl(speakerKeyOf(current))} showQuestline={mode === 'character'}
               audience={audienceOf(current, boyLines)}
               takes={takesOf(takes, current.clip_path)} voice={voices.get(current.voice_key ?? '')} keyInfo={keyInfo}
@@ -374,6 +377,7 @@ function TakeTag({ takes }: { takes: VoiceTake[] }) {
 
 /** Paste the ElevenLabs key once; it is kept encrypted on the server and shared by every guide. */
 function KeyDialog({ info, onClose, onSaved }: { info: KeyStatus | null; onClose: () => void; onSaved: () => Promise<void> }) {
+  const [provider, setProvider] = useState<'openai' | 'eleven'>('openai')
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -403,8 +407,14 @@ function KeyDialog({ info, onClose, onSaved }: { info: KeyStatus | null; onClose
 
   return (
     <div className="vr-modal" role="dialog" aria-modal="true" aria-labelledby="vr-key-title" onClick={onClose}>
-      <form className="vr-card vr-key" onClick={(event) => event.stopPropagation()} onSubmit={save}>
-        <h1 id="vr-key-title">🔑 מפתח ElevenLabs</h1>
+      <div className="vr-card vr-key" onClick={(event) => event.stopPropagation()}>
+        <h1 id="vr-key-title">🔑 מפתחות API · API keys</h1>
+        {!sampleMode && <div className="vr-compare" role="group" aria-label="API provider">
+          <button aria-pressed={provider === 'openai'} onClick={() => setProvider('openai')}>OpenAI</button>
+          <button aria-pressed={provider === 'eleven'} onClick={() => setProvider('eleven')}>ElevenLabs</button>
+        </div>}
+        {provider === 'openai' ? <PersonalKeyForm /> : <form onSubmit={save}>
+        <h2>ElevenLabs</h2>
         <p>בעזרת המפתח אפשר ליצור הקלטה חדשה למשפט שלא טוב, בקול של הדמות. שומרים אותו פעם אחת, והוא משותף לכל המדריכים.</p>
         {info?.saved
           ? (
@@ -423,9 +433,10 @@ function KeyDialog({ info, onClose, onSaved }: { info: KeyStatus | null; onClose
         {done && <p className="vr-key-state ok">המפתח נשמר ✓</p>}
         <div className="vr-foot">
           <button className="vr-button primary" disabled={busy || key.trim().length < 20}>{busy ? 'שומר…' : 'שמירה'}</button>
-          <button type="button" className="vr-link" onClick={onClose}>סגירה</button>
         </div>
-      </form>
+      </form>}
+        <button type="button" className="vr-link" onClick={onClose}>סגירה · Close</button>
+      </div>
     </div>
   )
 }
@@ -434,7 +445,10 @@ function KeyDialog({ info, onClose, onSaved }: { info: KeyStatus | null; onClose
  * Make a new take of a line that was not good, in the character's own voice (nothing to choose), listen,
  * and keep the good one. The chosen take goes into the game on the next sync from Unity.
  */
-function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey }: {
+function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey, text, onText, children }: {
+  children?: React.ReactNode
+  text: string
+  onText: (value: string) => void
   item: VoiceItem
   takes: VoiceTake[]
   voice: VoiceSetup | undefined
@@ -444,7 +458,6 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey }: 
   onOpenKey: () => void
 }) {
   const original = item.tts_text || item.on_screen_text.replace(/\n/g, ' ').trim()
-  const [text, setText] = useState(takes[0]?.text ?? original)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [urls, setUrls] = useState<Map<string, string>>(new Map())
@@ -455,7 +468,7 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey }: 
     if (paths.length) void audioUrls(paths).then((more) => setUrls((before) => new Map([...before, ...more]))).catch(() => undefined)
   }, [takes, urls])
 
-  const ready = Boolean(voice?.approved) && keyInfo?.saved !== false
+  const ready = Boolean(voice?.approved) && (sampleMode || keyInfo?.saved !== false)
   const make = async () => {
     setBusy(true)
     setError('')
@@ -479,18 +492,19 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey }: 
         <strong>🔄 הקלטה חדשה בקול של {item.speaker}</strong>
         <small>הקול נבחר לבד: <span dir="ltr">{voice?.voice_name || item.voice_name}</span></small>
       </div>
-      {!voice?.approved && <p className="vr-error">לדמות הזו עוד אין קול מאושר ב-Unity, אז אי אפשר ליצור לה הקלטה מכאן.</p>}
-      {keyInfo && !keyInfo.saved && (
+      {!sampleMode && !voice?.approved && <p className="vr-error">לדמות הזו עוד אין קול מאושר ב-Unity, אז אי אפשר ליצור לה הקלטה מכאן.</p>}
+      {!sampleMode && keyInfo && !keyInfo.saved && (
         <p className="vr-hint">כדי ליצור הקלטה צריך קודם לשמור מפתח ElevenLabs. <button className="vr-link" onClick={onOpenKey}>לשמירת המפתח</button></p>
       )}
       <label className="vr-note">
         מה הדמות תגיד (אפשר לתקן: להוסיף ניקוד, או לכתוב מילה כמו שהיא נשמעת)
-        <textarea dir="auto" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea dir="auto" rows={3} value={text} onChange={(e) => onText(e.target.value)} />
       </label>
-      {text.trim() !== original && <button className="vr-link vr-reset" onClick={() => setText(original)}>חזרה לטקסט המקורי</button>}
+      {text.trim() !== original && <button className="vr-link vr-reset" onClick={() => onText(original)}>חזרה לטקסט המקורי</button>}
+      {sampleMode && <p className="vr-hint">דיבוב חדש יישמר כאן להשוואה · New takes are saved locally for comparison.</p>}
       {voice?.fx && <p className="vr-brief">במשחק מוסיפים לקול של הדמות הזו אפקט (הד או מהירות). כאן שומעים את ההקלטה בלי האפקט.</p>}
       <div className="vr-foot">
-        <button className="vr-button primary" onClick={() => void make()} disabled={!ready || busy || !text.trim()}>
+        <button className="vr-button primary" onClick={() => void make()} disabled={!ready || busy || !text.trim() || (sampleMode && text.length > 1000)}>
           {busy ? 'יוצר הקלטה…' : takes.length ? 'עוד ניסיון' : 'צרו הקלטה חדשה'}
         </button>
         <small>{text.trim().length} תווים{keyInfo?.characters_left != null && ` · נשארו ${keyInfo.characters_left.toLocaleString('he-IL')}`}</small>
@@ -508,8 +522,9 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey }: 
             </div>
             {take.text !== original && <p className="vr-tts" dir="auto">{take.text}</p>}
             <audio src={urls.get(take.audio_path)} controls preload="auto" autoPlay={take.id === fresh} />
+            {!sampleMode && <PronunciationCheck item={item} take={take} url={urls.get(take.audio_path)} onUse={onText} />}
             <div className="vr-take-actions">
-              {chosen
+              {sampleMode ? <small>דיבוב מקומי · Local take</small> : chosen
                 ? (
                   <>
                     <span className="vr-take-chosen">✔ נבחרה. תיכנס למשחק בסנכרון הבא מ-Unity</span>
@@ -526,6 +541,7 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey }: 
           </div>
         )
       })}
+      {children}
     </div>
   )
 }
@@ -567,24 +583,54 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
   onTakeStatus: (take: VoiceTake, status: VoiceTake['status']) => Promise<void>
   onOpenKey: () => void
 }) {
+  const [draft, setDraft] = useState<string | undefined>()
   const character = people.speakers.get(speakerKeyOf(item))
   const state = stateOf(item, decision)
   const onThisTake = decision?.take_hash === item.take_hash
   const [urls, setUrls] = useState<Map<string, string>>(new Map())
-  const [useLegacy, setUseLegacy] = useState(false)
+  const supportsFinal = sampleMode || !demoMode
+  const [final, setFinal] = useState<Blob | null>(null)
+  const [finalState, setFinalState] = useState<'loading' | 'ready' | 'error'>(supportsFinal ? 'loading' : 'ready')
+  const [source, setSource] = useState<'final' | 'game' | 'legacy'>('final')
+  const finalUrl = useBlobUrl(final)
+  const useLegacy = source === 'legacy'
+  useEffect(() => {
+    if (!supportsFinal) return
+    let active = true
+    readFinal(item).then(recording => {
+      if (active) { setFinal(recording); setFinalState('ready') }
+    }).catch(() => { if (active) setFinalState('error') })
+    return () => { active = false }
+  }, [item.clip_path, supportsFinal])
+  const useFinal = (blob: Blob) => {
+    setFinal(blob)
+    setSource('final')
+    setAudioError('')
+  }
   const [playing, setPlaying] = useState(false)
   const [audioError, setAudioError] = useState('')
   const [note, setNote] = useState(onThisTake ? decision?.note ?? '' : '')
   const [tags, setTags] = useState<string[]>(onThisTake ? decision?.tags ?? [] : [])
   const audio = useRef<HTMLAudioElement>(null)
   const noteBox = useRef<HTMLTextAreaElement>(null)
+  const detail = useRef<HTMLElement>(null)
+  const useSuggestion = (text: string) => {
+    setDraft(text)
+    requestAnimationFrame(() => {
+      const field = detail.current?.querySelector<HTMLTextAreaElement>('.vr-newtakes textarea')
+      field?.focus({ preventScroll: true })
+      field?.scrollIntoView({ block: 'center' })
+    })
+  }
 
   useEffect(() => {
     const paths = [item.audio_path, item.alternate_audio_path].filter((p): p is string => Boolean(p))
     void audioUrls(paths).then(setUrls).catch((error) => setAudioError(error instanceof Error ? error.message : String(error)))
   }, [item])
 
-  const src = urls.get(useLegacy && item.alternate_audio_path ? item.alternate_audio_path : item.audio_path)
+  const gameSrc = urls.get(useLegacy && item.alternate_audio_path ? item.alternate_audio_path : item.audio_path)
+  const src = source === 'final' && final ? finalUrl || undefined
+    : source === 'final' && finalState === 'loading' ? undefined : gameSrc
 
   // A new line starts playing by itself, so the guide only has to listen and decide.
   useEffect(() => {
@@ -636,7 +682,7 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
 
   const showReasons = state === 'rejected'
   return (
-    <section className="vr-detail">
+    <section className="vr-detail" ref={detail}>
       <div className="vr-card vr-line">
         <div className="vr-line-head">
           <Avatar name={item.speaker} url={faceUrl} size={72} />
@@ -679,13 +725,17 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
             onError={() => src && setAudioError('לא הצלחנו לנגן את ההקלטה.')} />
         </div>
         {audioError && <p className="vr-error">{audioError}</p>}
-        {item.alternate_audio_path && (
-          <div className="vr-compare" role="radiogroup" aria-label="איזו הקלטה">
-            <button className={!useLegacy ? 'active' : ''} onClick={() => setUseLegacy(false)} aria-pressed={!useLegacy}>הקלטה חדשה</button>
-            <button className={useLegacy ? 'active' : ''} onClick={() => setUseLegacy(true)} aria-pressed={useLegacy}>הקלטה ישנה</button>
+        {finalState === 'error' && <p className="vr-error" role="alert">טעינת הגרסה השמורה נכשלה. מוצגת הקלטת המשחק. אפשר לרענן ולנסות שוב.</p>}
+        {(final || item.alternate_audio_path) && (
+          <div className="vr-compare" role="group" aria-label="איזו הקלטה">
+            {final && <button className={source === 'final' ? 'active' : ''} onClick={() => setSource('final')} aria-pressed={source === 'final'}>גרסה סופית · Saved final</button>}
+            <button className={!useLegacy && !(final && source === 'final') ? 'active' : ''} onClick={() => setSource('game')} aria-pressed={!useLegacy && !(final && source === 'final')}>הקלטת המשחק · Game recording</button>
+            {item.alternate_audio_path && <button className={useLegacy ? 'active' : ''} onClick={() => setSource('legacy')} aria-pressed={useLegacy}>הקלטה ישנה</button>}
           </div>
         )}
 
+        <PronunciationCheck key={source === 'final' && final ? finalUrl : String(useLegacy)} item={item} legacy={useLegacy}
+          finalUrl={source === 'final' && final ? finalUrl : undefined} url={src} onUse={useSuggestion} />
         <div className="vr-decide">
           <button className={`vr-button accept${state === 'accepted' ? ' on' : ''}`} onClick={() => void accept()}>✔ טוב <kbd>A</kbd></button>
           <button className={`vr-button reject${state === 'rejected' ? ' on' : ''}`} onClick={() => void reject()}>✘ לא טוב <kbd>R</kbd></button>
@@ -708,8 +758,10 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
             placeholder={showReasons ? 'למשל: "להיבחן" ולא "לאבחן"' : ''} />
         </label>
 
-        {(state === 'rejected' || takes.length > 0) && (
-          <NewTakes item={item} takes={takes} voice={voice} keyInfo={keyInfo} onMake={onMakeTake} onStatus={onTakeStatus} onOpenKey={onOpenKey} />
+        {(draft !== undefined || state === 'rejected' || takes.length > 0 || final) && (
+          <NewTakes item={item} text={draft ?? takes[0]?.text ?? (item.tts_text || item.on_screen_text)} onText={setDraft} takes={takes} voice={voice} keyInfo={keyInfo} onMake={onMakeTake} onStatus={onTakeStatus} onOpenKey={onOpenKey}>
+            {supportsFinal && <WordSpliceEditor item={item} takes={takes} final={final} canSave={finalState === 'ready'} onSaved={useFinal} />}
+          </NewTakes>
         )}
 
         <div className="vr-foot">

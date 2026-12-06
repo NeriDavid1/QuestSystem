@@ -15,6 +15,7 @@ export type GroupMode = 'questline' | 'character'
 export type LineSource = 'dialogue' | 'bubble' | 'cutscene' | 'ambient'
 
 export interface VoiceItem {
+  sample_check?: import('./PronunciationCheck').Check
   clip_path: string
   source?: LineSource | string
   variant?: string                  // 'girl' = the take a girl player hears

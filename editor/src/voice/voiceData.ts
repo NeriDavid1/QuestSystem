@@ -1,3 +1,5 @@
+import { releasedNoa } from './releasedRecording'
+import { sampleMode } from './sampleMode'
 import { hasSupabaseConfig, supabase } from '../lib/supabase'
 import type { People, VoiceDecision, VoiceGroup, VoiceItem, VoiceSetup, VoiceSpeaker, VoiceTake } from './voiceReview'
 
@@ -30,11 +32,17 @@ function isMissingSchema(error: unknown): boolean {
 }
 
 export async function loadItems(): Promise<VoiceItem[]> {
-  if (demoMode) return demoItems
+  if (sampleMode) {
+    const response = await fetch('/voice-samples/items')
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Local voice samples are unavailable.')
+    return response.json()
+  }
+  if (demoMode) return [releasedNoa, ...demoItems]
   // Newest columns first; a database without the latest migration still loads.
   for (const columns of [ITEM_COLUMNS, PEOPLE_ITEM_COLUMNS]) {
     try {
-      return await allRows<VoiceItem>('voice_review_items', columns)
+      const items = await allRows<VoiceItem>('voice_review_items', columns)
+      return items.some(row => row.clip_path === releasedNoa.clip_path) ? items : [releasedNoa, ...items]
     } catch (error) {
       if (!isMissingSchema(error)) throw error
     }
@@ -145,6 +153,7 @@ export async function saveApiKey(key: string): Promise<void> {
 }
 
 export async function loadTakes(): Promise<VoiceTake[]> {
+  if (sampleMode) return sampleRequest<VoiceTake[]>('/takes')
   if (demoMode) return demoTakes.map((take) => ({ ...take }))
   if (!supabase) return []
   const { data, error } = await supabase.from('voice_review_takes').select(TAKE_COLUMNS).is('imported_at', null).neq('status', 'discarded')
@@ -156,6 +165,10 @@ export async function loadTakes(): Promise<VoiceTake[]> {
 }
 
 export async function loadVoices(): Promise<Map<string, VoiceSetup>> {
+  if (sampleMode) {
+    const voices = await sampleRequest<VoiceSetup[]>('/voices')
+    return new Map(voices.map(voice => [voice.voice_key, voice]))
+  }
   const rows = demoMode
     ? [{ voice_key: 'Nemo the Netless', voice_name: 'EK - Nemo the Netless', fx: null, approved: true },
       { voice_key: 'Teacher Maya', voice_name: 'EK - Teacher Maya', fx: 'atempo=1.1', approved: true }]
@@ -163,8 +176,20 @@ export async function loadVoices(): Promise<Map<string, VoiceSetup>> {
   return new Map(rows.map((row) => [row.voice_key, row]))
 }
 
+async function sampleRequest<T>(route: string, body?: object): Promise<T> {
+  const response = await fetch('/voice-samples' + route, body ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  } : undefined)
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}))
+    throw new Error(detail.error || 'Local Voice Review is unavailable.')
+  }
+  return response.json()
+}
+
 /** A new take of the line in its character's voice. Costs ElevenLabs credits (about one per character). */
 export async function makeTake(item: VoiceItem, text: string, creator: string): Promise<{ take: VoiceTake; characters_left: number | null }> {
+  if (sampleMode) return sampleRequest('/generate', { clip_path: item.clip_path, take_hash: item.take_hash, text })
   if (demoMode) {
     if (!demoKey.saved) throw new TakeError('no_key', TAKE_ERRORS.no_key)
     await new Promise((resolve) => setTimeout(resolve, 900))
@@ -216,6 +241,7 @@ export async function audioUrls(paths: string[]): Promise<Map<string, string>> {
   const now = Date.now()
   const missing: string[] = []
   for (const path of new Set(paths)) {
+    if (path === releasedNoa.audio_path) { result.set(path, path); continue }
     const cached = urlCache.get(path)
     if (cached && cached.expires > now) result.set(path, cached.url)
     else missing.push(path)
@@ -223,7 +249,7 @@ export async function audioUrls(paths: string[]): Promise<Map<string, string>> {
   if (missing.length === 0) return result
   if (!supabase) {
     for (const path of missing) {
-      const url = demoToneUrl(path)
+      const url = sampleMode ? path : demoToneUrl(path)
       urlCache.set(path, { url, expires: Number.MAX_SAFE_INTEGER })
       result.set(path, url)
     }

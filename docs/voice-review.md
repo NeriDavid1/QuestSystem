@@ -66,6 +66,37 @@ attempts as needed, and press **זו טובה** on the good one. The header coun
 Deploy: `supabase/migrations/20261111120000_voice_review_regenerate.sql` and the edge function
 `supabase/functions/voice-review-tts` (JWT required).
 
+## Check pronunciation with GPT-Audio
+
+Use the pronunciation check on the current recording, legacy recording, or an individual new take.
+The first request contains only the recording and a neutral listening instruction. A separate request
+compares that recording with the subtitle, TTS script and first transcript. The card displays both
+readings, an approximate playable excerpt when available, and a complete proposed ElevenLabs line.
+Each hearing has its own transcript match mark. Capitalization, punctuation and Hebrew niqqud are ignored
+for transcript matching. The TTS comparison highlights changes including niqqud. The optional GPT note goes
+only to the scripted pass. Its delivery advice is separate from the spoken ElevenLabs text.
+Switch between Hebrew and English in the card. Applying a suggestion fills the editable recording field.
+Only the existing generation button creates audio. A reviewer can accept the original recording.
+
+Open **API keys → OpenAI** and enter your personal key. By default it stays in memory;
+**Remember on this browser** stores it in this browser profile for the current guide. **Remove** clears it.
+Audio and the two requests go directly to OpenAI. ElevenLabs retains its existing shared Vault setup.
+The check follows the recording selected in the player, including the saved final.
+Results are held for the page session, per take and script. A fresh check makes two text-output audio requests.
+
+## Replace a word and save a final recording
+
+Below the generated takes, open **Edit recordings · Replace a word**, select the base and donor takes and drag across the word on both waveforms.
+The first selection removes that interval from the original game audio. The second inserts the selected
+part of the donor take. Each interval has a play button and editable times in seconds. Preview plays the
+whole edit immediately. The alternate modes audition the entire original or the entire donor instead.
+
+Only **Save as final** writes the auditioned WAV. A line has one final slot keyed by its full clip path;
+**Replace saved final** overwrites that slot. Closing or adjusting a preview does not save it. The local
+review stores the slot on disk, while the connected editor uses the private voice-review bucket.
+Download uses the Unity clip basename, including any girl-variant suffix, and the WAV extension.
+This final is a listening master. The existing Unity chosen-take sync is a separate action.
+
 ## Setup (once)
 
 1. Apply `supabase/migrations/20260930120000_voice_review.sql` and
