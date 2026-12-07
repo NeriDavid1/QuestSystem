@@ -11,7 +11,7 @@ afterEach(() => { cleanup(); vi.clearAllMocks() })
 
 it('allows any word without a prior warning, previews locally, and only sends on explicit check', async () => {
   vi.mocked(loadRecording).mockResolvedValue({ duration: 5, sampleRate: 1000, length: 5000, numberOfChannels: 1,
-    getChannelData: () => new Float32Array(5000) } as AudioBuffer)
+    getChannelData: () => new Float32Array(5000), copyFromChannel: vi.fn(), copyToChannel: vi.fn() })
   vi.mocked(recheckWord).mockResolvedValue({status:'review',heard:'noodles',blind:'noodle',explanation:'Listen again.',tts:'',disagreement:true})
   const use = vi.fn()
   render(<WordRecheck url="/take-2.wav" script="N noodles" subtitle="N noodles" lang="en" apiKey="fixture" note="" onUse={use}/>)
