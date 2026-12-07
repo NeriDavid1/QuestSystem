@@ -445,10 +445,12 @@ function KeyDialog({ info, onClose, onSaved }: { info: KeyStatus | null; onClose
  * Make a new take of a line that was not good, in the character's own voice (nothing to choose), listen,
  * and keep the good one. The chosen take goes into the game on the next sync from Unity.
  */
-function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey, text, onText, children }: {
+function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey, text, onText, onUseSuggestion, applied, children }: {
   children?: React.ReactNode
   text: string
   onText: (value: string) => void
+  onUseSuggestion: (text: string) => void
+  applied: boolean
   item: VoiceItem
   takes: VoiceTake[]
   voice: VoiceSetup | undefined
@@ -500,6 +502,7 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey, te
         מה הדמות תגיד (אפשר לתקן: להוסיף ניקוד, או לכתוב מילה כמו שהיא נשמעת)
         <textarea dir="auto" rows={3} value={text} onChange={(e) => onText(e.target.value)} />
       </label>
+      {applied && <small role="status">הטקסט מוכן לעריכה ולהקלטה · Text ready to edit and record.</small>}
       {text.trim() !== original && <button className="vr-link vr-reset" onClick={() => onText(original)}>חזרה לטקסט המקורי</button>}
       {sampleMode && <p className="vr-hint">דיבוב חדש יישמר כאן להשוואה · New takes are saved locally for comparison.</p>}
       {voice?.fx && <p className="vr-brief">במשחק מוסיפים לקול של הדמות הזו אפקט (הד או מהירות). כאן שומעים את ההקלטה בלי האפקט.</p>}
@@ -522,7 +525,7 @@ function NewTakes({ item, takes, voice, keyInfo, onMake, onStatus, onOpenKey, te
             </div>
             {take.text !== original && <p className="vr-tts" dir="auto">{take.text}</p>}
             <audio src={urls.get(take.audio_path)} controls preload="auto" autoPlay={take.id === fresh} />
-            {!sampleMode && <PronunciationCheck item={item} take={take} url={urls.get(take.audio_path)} onUse={onText} />}
+            {!sampleMode && <PronunciationCheck item={item} take={take} url={urls.get(take.audio_path)} onUse={onUseSuggestion} />}
             <div className="vr-take-actions">
               {sampleMode ? <small>דיבוב מקומי · Local take</small> : chosen
                 ? (
@@ -567,7 +570,7 @@ function Progress({ accepted, rejected, total }: { accepted: number; rejected: n
   )
 }
 
-function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuestline, audience, takes, voice, keyInfo, onMakeTake, onTakeStatus, onOpenKey }: {
+export function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuestline, audience, takes, voice, keyInfo, onMakeTake, onTakeStatus, onOpenKey }: {
   item: VoiceItem
   decision: VoiceDecision | undefined
   onDecide: (item: VoiceItem, status: ReviewStatus, change?: { tags?: string[]; note?: string }) => Promise<void>
@@ -614,8 +617,10 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
   const audio = useRef<HTMLAudioElement>(null)
   const noteBox = useRef<HTMLTextAreaElement>(null)
   const detail = useRef<HTMLElement>(null)
+  const [applied, setApplied] = useState(false)
   const useSuggestion = (text: string) => {
     setDraft(text)
+    setApplied(true)
     requestAnimationFrame(() => {
       const field = detail.current?.querySelector<HTMLTextAreaElement>('.vr-newtakes textarea')
       field?.focus({ preventScroll: true })
@@ -668,7 +673,7 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
-      if (event.ctrlKey || event.metaKey || event.altKey || target.closest('input, textarea, select')) return
+      if (event.ctrlKey || event.metaKey || event.altKey || target.closest('input, textarea, select') || (event.code === 'Space' && target.closest('button, audio'))) return
       // event.code is the physical key, so the shortcuts also work on a Hebrew keyboard layout.
       if (event.code === 'Space') { event.preventDefault(); toggle() }
       else if (event.code === 'KeyA') void accept()
@@ -759,7 +764,7 @@ function LineCard({ item, decision, onDecide, onNext, people, faceUrl, showQuest
         </label>
 
         {(draft !== undefined || state === 'rejected' || takes.length > 0 || final) && (
-          <NewTakes item={item} text={draft ?? takes[0]?.text ?? (item.tts_text || item.on_screen_text)} onText={setDraft} takes={takes} voice={voice} keyInfo={keyInfo} onMake={onMakeTake} onStatus={onTakeStatus} onOpenKey={onOpenKey}>
+          <NewTakes item={item} text={draft ?? takes[0]?.text ?? (item.tts_text || item.on_screen_text)} onText={text => { setDraft(text); setApplied(false) }} onUseSuggestion={useSuggestion} applied={applied} takes={takes} voice={voice} keyInfo={keyInfo} onMake={onMakeTake} onStatus={onTakeStatus} onOpenKey={onOpenKey}>
             {supportsFinal && <WordSpliceEditor item={item} takes={takes} final={final} canSave={finalState === 'ready'} onSaved={useFinal} />}
           </NewTakes>
         )}

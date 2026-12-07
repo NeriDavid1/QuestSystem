@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { WordRecheck } from './WordRecheck'
 import { matchesScript, markSpeechEdits } from './compareReadings'
 import { supabase } from '../lib/supabase'
 import { usePersonalKey } from './PersonalKey'
@@ -91,14 +92,18 @@ export function PronunciationCheck({ item, legacy = false, take, url, finalUrl, 
     </label>
     {!personal.key && (!sampleMode || finalUrl) && <small>{he ? 'יש להוסיף מפתח OpenAI אישי דרך מפתחות API.' : 'Add your personal OpenAI key under API keys.'}</small>}
     <button className="vr-button" disabled={busy || !url || (!personal.key && (!sampleMode || !!finalUrl)) || (!supabase && !sampleMode && item.clip_path !== releasedNoa.clip_path)} onClick={() => void run()}>{busy ? t.busy : result ? t.again : t.run}</button>
+    {url && <WordRecheck key={id + url} url={url} script={original} subtitle={script} lang={lang} apiKey={personal.key} note={note} onUse={onUse} />}
     {error && <p role="alert" className="vr-error">{t.error} · {error}</p>}
     {result && <div aria-live="polite">
       <small>{result.model} · {lang === 'he' ? 'תוצאת בדיקה שמורה' : 'Recorded check'}</small>
       <div className="vr-readings">{[[t.first, result.blind], [t.second, result.heard]].map(([label,text]) => {
         const pass = matchesScript(text, script)
+        const differences = pass ? null : markSpeechEdits(script, text, true)
         return <div key={label}><b>{label}</b><span className={'vr-match ' + (pass ? 'pass' : 'fail')}>
           {pass ? '✓' : '✕'} {he ? (pass ? 'תואם לתסריט' : 'שונה מהתסריט') : (pass ? 'Matches script' : 'Differs from script')}
-        </span><p dir="auto">{text}</p></div>
+        </span><p dir="auto">{differences ? renderWords(differences.proposed) : text}</p>
+          {differences && <><small>{he ? 'בתסריט' : 'In the script'}</small><p dir="auto">{renderWords(differences.original)}</p></>}
+        </div>
       })}</div>
       <p><b>{t[result.status]}</b> · {lang === 'he' ? result.explanation_he : result.explanation_en}</p>
       {result.focus && <p dir="auto">“{result.focus}”</p>}

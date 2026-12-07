@@ -223,3 +223,7 @@ kbd { font-family: ui-monospace, Consolas, monospace; font-size: 11px; border: 1
 .vr-key small { color: var(--ink-soft); }
 .vr-key-state { margin: 0; background: var(--canvas); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
 .vr-key-state.ok { background: var(--mint-soft); color: #0f7a68; }
+
+.vr-recheck-words { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .65rem; }
+.vr-recheck-words .vr-button { padding: .3rem .65rem; }
+.vr-recheck-words [aria-pressed="true"] { background: #155e54; color: white; }

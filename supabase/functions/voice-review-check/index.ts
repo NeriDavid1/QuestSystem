@@ -63,7 +63,7 @@ Deno.serve(async request => {
     const blind = JSON.parse(first.replace(/^`{3}(?:json)?\s*|\s*`{3}$/gi, '')).heard
     if (typeof blind !== 'string' || !blind.trim()) throw new Error('Invalid blind transcript')
     const guided = await listen(prompts.guided, { subtitle: item.on_screen_text, voice_script: voiceScript, blind_transcript: blind, reviewer_note: note.trim() })
-    return reply({ blind, model, ...parseAssessment(guided, voiceScript) })
+    return reply({ blind, model, ...parseAssessment(guided, voiceScript, blind, item.on_screen_text) })
   } catch (error) {
     return reply({ error: error instanceof Error && error.message.startsWith('GPT-Audio HTTP') ? error.message : 'Could not finish both listening passes. Please retry.' }, 502)
   }

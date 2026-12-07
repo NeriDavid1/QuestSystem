@@ -26,3 +26,14 @@ it('keeps the key on OpenAI, sends a blind pass first, then the script and note'
   expect(requests[1].body).toContain('blind reading')
   expect(check).toMatchObject({ heard: 'guided', blind: 'blind reading', tts: 'original script' })
 })
+
+it('keeps a blind mismatch under review even if the guided response calls it clear', async () => {
+  const { parseAssessment } = await import('../../../supabase/functions/voice-review-check/result')
+  const script = '[confused] הפוך?'
+  const clear = JSON.stringify({ status: 'clear', heard: 'הפוך?', focus: '', start: null, end: null,
+    delivery_en: 'Keep it', delivery_he: 'כן', explanation_en: 'Clear', explanation_he: 'ברור', tts: 'הפוך?' })
+  for (const blind of ['כפוך?', 'הפוך [?]']) {
+    expect(parseAssessment(clear, script, blind, 'הפוך?')).toMatchObject({ status: 'review', tts: script })
+  }
+  expect(parseAssessment(clear, script, 'הָפוּךְ!', 'הפוך?').status).toBe('clear')
+})
