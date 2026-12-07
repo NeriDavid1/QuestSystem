@@ -1,0 +1,177 @@
+[
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_gear_close.mp3",
+    "original": "dialogue/95fe263fbdb11df1/b50063d6373d16bc.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "9c2c42f31159ed5f0b520f7d788949b1dd6abeddd631cbed99e3a95a2d9ee43f"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_gear_equip.mp3",
+    "original": "dialogue/43571f341faf4788/246183c7281752a1.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "c517a35a699ddb835c91aded15cc7916ff6f1a41b70fb4649cfcdfc72b505cb1"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_gear_open.mp3",
+    "original": "dialogue/5c264f2f0fa19b72/4c058cad5581ad0a.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "814715d73708fb9178b0e314c2a7b94bb70bc4139b0605b9fb5fb3e1f2013fa3"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_heal_close.mp3",
+    "original": "dialogue/549a32a44ddddef0/3666c9dd83d468d9.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "a73687c19c4a503696e747d1dcabadfbef2b15203c0d397db82a2f4f9986d21c"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_heal_use.mp3",
+    "original": "dialogue/f75125075da05b04/255abd4ca59a18ac.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "f956206f8ba3ed1f42a8cbd1becfd758fa7678bc4bc1aca9128a94ba3443a6f4"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_heal.mp3",
+    "original": "dialogue/8db72f5bf536b56f/a511ef97dbf27726.mp3",
+    "outcome": "replace",
+    "wavHash": "08dc6e029fc8b4fe296c3270f892a921b516df8dbb84543e27f4ef53e7d6dd66",
+    "originalHash": "916866d84ba411f64b7ecff746d0fb994eac41ca1f4891a5196e13be71aa0136"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_weapon_draw.mp3",
+    "original": "dialogue/2f55f853dca28dc7/f5910080bd018538.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "65c870e67575a6596abe1f985534860053fb3baa81311b4670e3a605166d15a4"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Hints/Hint_weapon_swing.mp3",
+    "original": "dialogue/a6e2f7ab0a6f7835/4ebaf6f6740a06ed.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "9b4edf86eaa851675b5605786b9e5359c5dd9074c7cab57f9d974198a8774cd8"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_lesson_girl.mp3",
+    "original": "dialogue/5e1cd9deb3dae160/66dc7cf612982cb8.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "fd949a419714d49981fe430a4f3be6acd85e64a773897a77ef044c67a67b2112"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_lesson_lower.mp3",
+    "original": "dialogue/6b3fe40f4a8a39e3/f6b77931265c4559.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "b4a74b4c5225482ad3ed1499de028fcb672f5e3bcaa4ff71f3dd1ea5bbbf89f1"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_lesson.mp3",
+    "original": "dialogue/89a039cce2dd0012/6d45dec8ab755358.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "6d41d3a1f552a39bf07511dabbf759a4b7ed73cedb7a36ab4f801454ef2a3d0b"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_02_girl.mp3",
+    "original": "dialogue/c8844763eb4fa5c7/f76da28331ee2225.mp3",
+    "outcome": "replace",
+    "wavHash": "53e4938c86b81ee9374118cf3a85b0b730011c7408015ac5eb91dbf1d8d6fd7e",
+    "originalHash": "6c650e06188410d835e9bc83cc038602ad1340ebf8302a98f1c76f2176b0e8cf"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_02.mp3",
+    "original": "dialogue/95b8a802a72d6b7d/948c4abee8d62530.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "34e48c67794e7a5ec2b8053b0931b5bbf617880139ca742149884a2ef97eb33f"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_03_girl.mp3",
+    "original": "dialogue/fc234831918fd17b/b0eda5fbbb750644.mp3",
+    "outcome": "replace",
+    "wavHash": "9d88ae05f3f37aacc2a7fc83775e90b1b8ab48ccd7049cbd19076feb8aa47fe3",
+    "originalHash": "7f6407f798aedb460ed800dc0f144de1b16474c8cb3d0c652668769badd502f7"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_03.mp3",
+    "original": "dialogue/fe780bda6c454a75/9d3f673f17585486.mp3",
+    "outcome": "replace",
+    "wavHash": "2c4118edb14aa31f1b88d2777d28a5f5d2364e3fb01a8b678b39901aa07b6d33",
+    "originalHash": "506a202eec0c51c91abfa9d2142f4272b3967f0189f39d3156123c3c247f2353"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_04_girl.mp3",
+    "original": "dialogue/3364a99b03ccbf25/01779a5c545aebff.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "f362c4cf361b737a6e70fec821c464c676bb62fa728350e639ce81aaf1a9cba7"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_04.mp3",
+    "original": "dialogue/ffb7ae7167df8eef/8c28bafcf8fc598e.mp3",
+    "outcome": "replace",
+    "wavHash": "052aefff1fd39ab6d10e0bcae9f1ec70c819e12516e39af4884e55b8f99d95a5",
+    "originalHash": "fa498837a8203addc3cb9d6dfe2f197c997f38602920ba710646db479d47890d"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword_girl.mp3",
+    "original": "dialogue/3bb821326127ac02/9bf0d506250a3498.mp3",
+    "outcome": "replace",
+    "wavHash": "5308df079a478b9930800080dee1d8bb736c27097e1533be8ed8491ee36d68fd",
+    "originalHash": "f18c9e8140ce53ca9e26cb23beec22d27c875300a1e319161d165ff2bb221c49"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_a_turnin_sword.mp3",
+    "original": "dialogue/281355879477a0d4/f46c21f7668796c3.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "51222e9235600f4b6a9ab36eefd2b2a7d618becfd7e998e032ad1b3c564355bd"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_e_lesson_lower.mp3",
+    "original": "dialogue/8163907d2fd1610c/c172caf126fe608a.mp3",
+    "outcome": "listen",
+    "wavHash": "",
+    "originalHash": "b724384b99256d5132a2c3bdbaadf6da143372a4f3e4b5658d229b241a69cf94"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_g_lesson_03.mp3",
+    "original": "dialogue/022e2b6fab1c04c6/3266be6d9b13e0e1.mp3",
+    "outcome": "replace",
+    "wavHash": "cf7c90812bca49d43c698740ab62aa94f1c5154ce6a58ece7d09f783bfeecdac",
+    "originalHash": "8024da610f9bfe2c66be1a84247fc9844ca6b0eb5c1e41047e24ef641b8f4c62"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_g_lesson_lower.mp3",
+    "original": "dialogue/5d09b0139624fc7b/8358ea7b679c7604.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "d9cb9778065dcde29673d6c9c774d83c7964ed931e3bce25d83518e9955e84d1"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_m_lesson_lower.mp3",
+    "original": "dialogue/b20e248f1a508185/d81b632a4b55734b.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "c018ddca4cc3a6bfee61ec257b8a9e6fdfe42aba821273cef41f8a4a3c39bfd8"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_w_lesson_02.mp3",
+    "original": "dialogue/81066cd6f7f82344/17be125bc3804fc7.mp3",
+    "outcome": "replace",
+    "wavHash": "aef697f11c3f2461b6fe904b976c1dcd7f6dd1005a47c08dee25ca88139f7728",
+    "originalHash": "b17f4cfbc740cd9cbaea523e9d52e3eabc0ab5c5ab806f55a3fc1f67a58b8e7b"
+  },
+  {
+    "clip": "Assets/_OurAssets/Art/Audio/Voice/Quests/abc_valley/Dialogue_y_lesson_02.mp3",
+    "original": "dialogue/ba16400867a55c16/37a35c722cc59434.mp3",
+    "outcome": "keep",
+    "wavHash": "",
+    "originalHash": "167c7b6266c5d7cbdf0fc0b3323232b4cbd5adb08edea99608f2e7797be604ac"
+  }
+]

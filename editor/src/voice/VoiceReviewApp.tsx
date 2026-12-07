@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js'
 import { sampleMode } from './sampleMode'
 import { WordSpliceEditor, useBlobUrl } from './WordSpliceEditor'
 import { PersonalKeyProvider, PersonalKeyForm } from './PersonalKey'
+import { TobiasComparison, tobiasComparisonUrl } from './TobiasComparison'
 import { readFinal } from './finalRecording'
 import { PronunciationCheck } from './PronunciationCheck'
 import { supabase } from '../lib/supabase'
@@ -272,6 +273,18 @@ function Reviewer({ reviewerName }: { reviewerName: string }) {
       <p>ההקלטות מגיעות מ-Unity. מי שמכין אותן צריך להריץ את הסנכרון (scripts/voice_review_sync.py).</p></div></main>
   }
 
+  if (!demoMode && new URLSearchParams(window.location.search).get('review') === 'tobias-25') {
+    return <TobiasComparison items={items} onOpenLine={item => {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('review')
+      window.history.replaceState(null, '', url)
+      setMode('character')
+      setGroup(speakerKeyOf(item))
+      setFilter('all')
+      setSelected(item.clip_path)
+    }} />
+  }
+
   const waiting = chosenCount(takes)
   const totals = groups.reduce((sum, g) => ({ total: sum.total + g.total, done: sum.done + g.accepted + g.rejected }), { total: 0, done: 0 })
 
@@ -286,6 +299,7 @@ function Reviewer({ reviewerName }: { reviewerName: string }) {
           {demoMode && <span className="vr-chip">{sampleMode ? 'בדיקה מקומית · Unity Cloud' : 'מצב הדגמה'}</span>}
           {waiting > 0 && <span className="vr-chip mint" title="ייכנסו למשחק בסנכרון הבא מ-Unity">{waiting} הקלטות חדשות מחכות ל-Unity</span>}
           <button className="vr-link vr-key-button" onClick={() => setShowKey(true)}>🔑 OpenAI{!sampleMode && ' / ElevenLabs'}</button>
+          {!demoMode && <a className="vr-link" href={tobiasComparisonUrl}>השוואת 25 ההקלטות של טוביאס</a>}
           <a className="vr-link" href="./">לעורך המשימות</a>
           {!demoMode && <button className="vr-link" onClick={() => void signOut()}>יציאה</button>}
         </div>
